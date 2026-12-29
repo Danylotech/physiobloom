@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PhysioSprint – Lernen ohne Reibung</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Sanfte Übergänge & App-Feeling */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        /* 3D Karteikarten-Flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Sanfte Animationen für Feedback */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Verstecke Scrollbar in horizontalen Listen */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 selection:bg-brand-200 dark:selection:bg-brand-900">
+
+    <!-- Zentrierter Mobile-First App Container -->
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 dark:bg-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden">
+        
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-teal-600 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight tracking-tight text-slate-900 dark:text-white">PhysioSprint</h1>
+                    <p id="header-greeting" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Bereit für 5 Minuten?</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Streak Badge -->
+                <div class="flex items-center gap-1 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold" title="Tages-Streak">
+                    <span>🔥</span>
+                    <span id="streak-count">0</span>
+                </div>
+                <!-- Einstellungen Button -->
+                <button onclick="openSettings()" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition" aria-label="Einstellungen">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area (wird dynamisch gerendert) -->
+        <main id="main-content" class="flex-1 p-4 pb-24 overflow-y-auto">
+            <!-- Ansichten werden per JS injiziert -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex justify-around items-center z-30">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition w-1/4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Lernen</span>
+            </button>
+            <button onclick="switchTab('muscles')" data-tab="muscles" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition w-1/4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Muskeln</span>
+            </button>
+            <button onclick="switchTab('panic')" data-tab="panic" class="nav-btn relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition w-1/4">
+                <div class="relative">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span id="panic-badge" class="hidden absolute -top-1.5 -right-2.5 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">0</span>
+                </div>
+                <span class="text-[11px] font-semibold">Panik</span>
+            </button>
+            <button onclick="switchTab('add')" data-tab="add" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition w-1/4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Stoff +</span>
+            </button>
+        </nav>
+
+        <!-- Toast Benachrichtigung -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[90%] max-w-sm">
+            <div id="toast-inner" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold text-center flex items-center justify-center gap-2">
+                <span id="toast-msg">Gespeichert!</span>
+            </div>
+        </div>
+
+        <!-- Einstellungen Modal -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-pop">
+                <div class="flex justify-between items-center mb-5">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Einstellungen</h2>
+                    <button onclick="closeSettings()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Dark Mode Toggle -->
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl">
+                        <div>
+                            <p class="font-semibold text-sm">Dark Mode</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Angenehmer für die Augen abends</p>
+                        </div>
+                        <button id="theme-toggle-btn" onclick="toggleTheme()" class="w-12 h-7 rounded-full bg-slate-300 dark:bg-brand-600 relative transition-colors p-1">
+                            <div id="theme-toggle-dot" class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform dark:translate-x-5"></div>
+                        </button>
+                    </div>
+
+                    <!-- Name der Nutzerin -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Dein Name</label>
+                        <input id="setting-name" type="text" placeholder="z.B. Lisa" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <!-- Persönliche Motivationssprüche -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Motivationssprüche nach dem Sprint (1 pro Zeile)</label>
+                        <textarea id="setting-quotes" rows="4" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                    </div>
+
+                    <button onclick="saveSettings()" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition">
+                        Einstellungen speichern
+                    </button>
+
+                    <hr class="border-slate-200 dark:border-slate-800">
+
+                    <!-- Backup & Reset -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="exportAllData()" class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                            📥 Stoff exportieren (JSON)
+                        </button>
+                        <button onclick="openResetConfirm()" class="py-3 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-semibold text-rose-600 dark:text-rose-400 transition">
+                            🗑️ Fortschritt zurücksetzen
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bestätigungs-Modal für Reset (kein confirm()) -->
+        <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-pop text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3 text-2xl">⚠️</div>
+                <h3 class="font-bold text-base mb-1">Fortschritt zurücksetzen?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Deine XP, dein Streak und die Panik-Liste werden geleert. Deine importierten Lerninhalte bleiben erhalten.</p>
+                <div class="flex gap-2">
+                    <button onclick="closeResetConfirm()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Abbrechen</button>
+                    <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Zurücksetzen</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. VORINSTALLIERTE FACHINHALTE (1. Lehrjahr Physiotherapie)
+           ========================================================================= */
+        const DEFAULT_ITEMS = [
+            // --- THEMA 1: Anatomie: Obere Extremität & Muskeln ---
+            {
+                id: "oe-1",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "M. biceps brachii",
+                origin: "Caput longum: Tuberculum supraglenoidale; Caput breve: Processus coracoideus",
+                insertion: "Tuberositas radii & über Aponeurosis m. bicipitis brachii an der Unterarmfaszie",
+                function: "Ellenbogen: Flexion & stärkster Supinator; Schulter: Anteversion, Abduktion (longum), Adduktion (breve)",
+                innervation: "N. musculocutaneus (C5–C6)",
+                mnemonic: "„Suppe löffeln“: Wenn du Suppe löffelst, beugst du den Ellenbogen und drehst die Handfläche nach oben (Supination) – genau das macht der Bizeps!",
+                question: "Welcher Nerv innerviert den M. biceps brachii?",
+                options: ["N. musculocutaneus", "N. radialis", "N. ulnaris", "N. axillaris"],
+                correctIndex: 0
+            },
+            {
+                id: "oe-2",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "M. deltoideus",
+                origin: "Pars clavicularis: lat. Drittel Clavicula; Pars acromialis: Acromion; Pars spinalis: Spina scapulae",
+                insertion: "Tuberositas deltoidea (Humerus)",
+                function: "Gesamt: Abduktion (ab ca. 15°); clavicularis: Anteversion/Innenrotation; spinalis: Retroversion/Außenrotation",
+                innervation: "N. axillaris (C5–C6)",
+                mnemonic: "Delta = Dreieck auf der Schulter. Drei Teile: vorne (Clavicula), Mitte (Acromion = Hauptabduktor), hinten (Spina).",
+                question: "Welcher Teil des M. deltoideus ist der stärkste Abduktor im Schultergelenk (ab ca. 15°)?",
+                options: ["Pars acromialis", "Pars clavicularis", "Pars spinalis", "Pars sternocostalis"],
+                correctIndex: 0
+            },
+            {
+                id: "oe-3",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "Rotatorenmanschette (SITS)",
+                origin: "Scapula (Fossa supraspinata, infraspinata, subscapularis & Margo lateralis)",
+                insertion: "Tuberculum majus (S, I, T) und Tuberculum minus (Subscapularis) des Humerus",
+                function: "Zentrierung & Stabilisierung des Humeruskopfes in der Gelenkpfanne; Außen- (I, T) & Innenrotation (Subscapularis)",
+                innervation: "N. suprascapularis (S, I), N. axillaris (Teres minor), Nn. subscapulares (Subscapularis)",
+                mnemonic: "SITS: Supraspinatus, Infraspinatus, Teres minor, Subscapularis. Nur der Subscapularis geht ans Tuberculum MINUS!",
+                question: "Welcher Muskel der Rotatorenmanschette setzt als einziger am Tuberculum minus humeri an?",
+                options: ["M. subscapularis", "M. supraspinatus", "M. infraspinatus", "M. teres minor"],
+                correctIndex: 0
+            },
+            {
+                id: "oe-4",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "M. trapezius",
+                origin: "Pars descendens: Hinterhaupt/Nackenband; Pars transversa: BWS 1–4; Pars ascendens: BWS 5–12",
+                insertion: "Lat. Clavicula, Acromion, Spina scapulae",
+                function: "Descendens: Elevation Schultergürtel; Transversa: Retraktion; Ascendens: Depression & Außenrotation Scapula",
+                innervation: "N. accessorius (XI. Hirnnerv) & Plexus cervicalis",
+                mnemonic: "Trapez wie ein Umhang (Kapuzenmuskel). Oben zieht hoch („Schultern zucken“), Mitte zieht zusammen, unten zieht runter.",
+                question: "Welcher Hirnnerv innerviert den M. trapezius motorisch?",
+                options: ["N. accessorius (XI)", "N. vagus (X)", "N. facialis (VII)", "N. hypoglossus (XII)"],
+                correctIndex: 0
+            },
+            {
+                id: "oe-5",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "M. pectoralis major",
+                origin: "Pars clavicularis (Clavicula), Pars sternocostalis (Sternum/Rippen 2–7), Pars abdominalis (Rektusscheide)",
+                insertion: "Crista tuberculi majoris (Humerus)",
+                function: "Starke Adduktion, Innenrotation und Anteversion im Schultergelenk; Atemhilfsmuskel bei fixierten Armen",
+                innervation: "Nn. pectorales medialis & lateralis",
+                mnemonic: "„Umarmungs-Muskel“: Wenn du jemanden umarmst, ziehst du die Arme nach innen (Adduktion + Anteversion + Innenrotation).",
+                question: "Was ist eine Hauptfunktion des M. pectoralis major im Schultergelenk?",
+                options: ["Adduktion und Innenrotation", "Abduktion und Außenrotation", "Retroversion und Supination", "Elevation der Scapula"],
+                correctIndex: 0
+            },
+            {
+                id: "oe-6",
+                type: "muscle",
+                topic: "Obere Extremität",
+                name: "M. triceps brachii",
+                origin: "Caput longum: Tuberculum infraglenoidale; Caput mediale & laterale: Rückseite Humerus",
+                insertion: "Olecranon (Ulna)",
+                function: "Einziger starker Strecker (Extension) im Ellenbogengelenk; Caput longum: Retroversion & Adduktion Schulter",
+                innervation: "N. radialis (C6–C8)",
+                mnemonic: "Alle Strecker am Oberarm und Unterarm gehören dem N. radialis („Radialis = Strecker“).",
+                question: "Wo setzt der M. triceps brachii an?",
+                options: ["Olecranon der Ulna", "Tuberositas radii", "Processus coracoideus", "Epicondylus medialis"],
+                correctIndex: 0
+            },
+
+            // --- THEMA 2: Allgemeine Anatomie & Bewegungslehre ---
+            {
+                id: "aa-1",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "In welcher Körperebene finden Flexion (Beugung) und Extension (Streckung) statt?",
+                options: ["Sagittalebene", "Frontalebene", "Transversalebene", "Horizontalebene"],
+                correctIndex: 0,
+                mnemonic: "Sagitta = Pfeil. Ein Pfeil fliegt von vorne nach hinten durch dich durch -> Bewegungen nach vorne/hinten (Flexion/Extension) liegen in der Sagittalebene."
+            },
+            {
+                id: "aa-2",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "Was bedeutet die Lagebezeichnung „proximal“ an den Extremitäten?",
+                options: ["Rumpfnahe (näher am Körperstamm)", "Rumpffern (weiter weg vom Körperstamm)", "Zur Körpermitte hin", "Zur Körperrückseite hin"],
+                correctIndex: 0,
+                mnemonic: "Proximal = „Proximity“ (Nähe zum Rumpf). Distal = „Distanz“ (weit weg vom Rumpf, z.B. die Finger)."
+            },
+            {
+                id: "aa-3",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "Welche Bewegungsrichtung beschreibt das Wegführen eines Arms seitlich vom Körper weg?",
+                options: ["Abduktion", "Adduktion", "Anteversion", "Pronation"],
+                correctIndex: 0,
+                mnemonic: "AB-duktion = ABhauen (vom Körper weg). AD-duktion = ADdieren (zum Körper hin)."
+            },
+            {
+                id: "aa-4",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "Zu welchem Gelenktyp gehört das Daumensattelgelenk (Art. carpometacarpalis pollicis)?",
+                options: ["Sattelgelenk (2 Bewegungsachsen)", "Scharniergelenk (1 Bewegungsachse)", "Kugelgelenk (3 Bewegungsachsen)", "Radgelenk (1 Bewegungsachse)"],
+                correctIndex: 0,
+                mnemonic: "Wie ein Reiter im Sattel: Er kann vor/zurück und nach links/rechts kippen -> 2 Freiheitsgrade (zweiachsig)."
+            },
+            {
+                id: "aa-5",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "Welche Bewegung entsteht bei der Pronation des Unterarms?",
+                options: ["Handfläche dreht nach unten / hinten (Radius kreuzt Ulna)", "Handfläche dreht nach oben / vorne (Knochen parallel)", "Handgelenk beugt sich zur Daumenseite", "Ellenbogen wird gestreckt"],
+                correctIndex: 0,
+                mnemonic: "PROnation = BROt schneiden (Handfläche nach unten). SUPination = SUPpe löffeln (Handfläche nach oben)."
+            },
+            {
+                id: "aa-6",
+                type: "quiz",
+                topic: "Anatomie & Bewegung",
+                question: "Was beschreibt die anatomische Richtung „ventral“?",
+                options: ["Bauchwärts (nach vorne)", "Rückenwärts (nach hinten)", "Kopfwärts (nach oben)", "Steißwärts (nach unten)"],
+                correctIndex: 0,
+                mnemonic: "Venter = Bauch. Dorsal = Dorsum (Rücken, wie die Rückenflosse beim Hai)."
+            },
+
+            // --- THEMA 3: Anatomie: Untere Extremität ---
+            {
+                id: "ue-1",
+                type: "muscle",
+                topic: "Untere Extremität",
+                name: "M. quadriceps femoris",
+                origin: "Rectus femoris: Spina iliaca anterior inferior (SIAI); Vasti (med., lat., interm.): Femur",
+                insertion: "Über Patella & Lig. patellae an der Tuberositas tibiae",
+                function: "Einziger starker Strecker (Extension) im Kniegelenk; M. rectus femoris zusätzlich Hüftflexion",
+                innervation: "N. femoralis (L2–L4)",
+                mnemonic: "Quad = 4 Köpfe. Nur der „Rectus“ (der Gerade) springt über zwei Gelenke (Hüfte + Knie)!",
+                question: "Welcher Kopf des M. quadriceps femoris ist zweigelenkig und beugt auch die Hüfte?",
+                options: ["M. rectus femoris", "M. vastus lateralis", "M. vastus medialis", "M. vastus intermedius"],
+                correctIndex: 0
+            },
+            {
+                id: "ue-2",
+                type: "muscle",
+                topic: "Untere Extremität",
+                name: "M. gluteus maximus",
+                origin: "Os ilium (hinter Linea glutea posterior), Os sacrum, Fascia thoracolumbalis",
+                insertion: "Kranial: Tractus iliotibialis; Kaudal: Tuberositas glutea (Femur)",
+                function: "Stärkster Strecker (Extension) und Außenrotator im Hüftgelenk; wichtig beim Treppensteigen & Aufstehen",
+                innervation: "N. gluteus inferior (L5–S2)",
+                mnemonic: "Der größte Po-Muskel (Maximus) wird vom UNTEREN Nerv (inferior) versorgt – genau umgekehrt zu medius/minimus!",
+                question: "Welcher Nerv innerviert den M. gluteus maximus?",
+                options: ["N. gluteus inferior", "N. gluteus superior", "N. ischiadicus", "N. femoralis"],
+                correctIndex: 0
+            },
+            {
+                id: "ue-3",
+                type: "muscle",
+                topic: "Untere Extremität",
+                name: "M. iliopsoas",
+                origin: "M. psoas major: BWK 12 – LWK 4; M. iliacus: Fossa iliaca (Darmbeinschaufel)",
+                insertion: "Trochanter minor (Femur)",
+                function: "Stärkster Beuger (Flexion) im Hüftgelenk; bei fixiertem Bein Aufrichten des Rumpfes aus Rückenlage",
+                innervation: "Plexus lumbalis & N. femoralis",
+                mnemonic: "Der „Sitz-Muskel“: Bei viel Sitzen verkürzt der Iliopsoas und zieht an der Lendenwirbelsäule (Hohlkreuz).",
+                question: "Wo setzt der M. iliopsoas an?",
+                options: ["Trochanter minor", "Trochanter major", "Tuberositas tibiae", "Spina iliaca anterior superior"],
+                correctIndex: 0
+            },
+            {
+                id: "ue-4",
+                type: "muscle",
+                topic: "Untere Extremität",
+                name: "M. gastrocnemius",
+                origin: "Caput mediale & laterale: oberhalb der Femurkondylen (Epicondylus med./lat.)",
+                insertion: "Über die Achillessehne (Tendo calcaneus) am Tuber calcanei",
+                function: "Plantarflexion im oberen Sprunggelenk (Zehenstand), Supination im USG, Knieflexion",
+                innervation: "N. tibialis (S1–S2)",
+                mnemonic: "Gastrocnemius = „Wadenbauch“. Da er am Femur entspringt, ist er zweigelenkig (Knie + Sprunggelenk) – im Gegensatz zum Soleus!",
+                question: "Über welche Struktur setzt der M. gastrocnemius am Fersenbein (Calcaneus) an?",
+                options: ["Achillessehne (Tendo calcaneus)", "Tractus iliotibialis", "Lig. patellae", "Pes anserinus"],
+                correctIndex: 0
+            },
+            {
+                id: "ue-5",
+                type: "muscle",
+                topic: "Untere Extremität",
+                name: "Ischiocrurale Muskulatur",
+                origin: "Tuber ischiadicum (Sitzbeinhöcker) – außer Caput breve m. bicipitis femoris (Femur)",
+                insertion: "Medial (Semitendinosus/Semimembranosus): Tibia; Lateral (Biceps femoris): Caput fibulae",
+                function: "Hüftextension und Knieflexion; Stabilisierung des Beckens nach hinten",
+                innervation: "N. ischiadicus (N. tibialis; Caput breve: N. fibularis communis)",
+                mnemonic: "„Ischio“ = Sitzbein, „crural“ = Unterschenkel. Alle drei ziehen vom Sitzbeinhöcker zum Unterschenkel (Hamstrings).",
+                question: "Welche kombinierte Funktion hat die ischiocrurale Muskulatur (Hamstrings)?",
+                options: ["Hüftextension & Knieflexion", "Hüftflexion & Knieextension", "Hüftabduktion & Plantarflexion", "Nur Knieextension"],
+                correctIndex: 0
+            }
+        ];
+
+        const DEFAULT_QUOTES = [
+            "Stark durchgezogen! 5 Minuten Fokus schlagen 2 Stunden Prokrastination. 💪",
+            "Dein Gehirn hat gerade wieder neue Synapsen gebaut. Stolz auf dich! ✨",
+            "Wieder ein Stück näher am Physio-Examen – Schritt für Schritt! 🩺",
+            "ADHS-Gehirn erfolgreich ausgetrickst: Kurz, knackig, erledigt! 🚀",
+            "Pause verdient! Trink einen Schluck Wasser und feier den kleinen Sieg. 💧"
+        ];
+
+        const AI_MASTER_PROMPT = `Du bist mein Physiotherapie-Lernassistent. Wandle den folgenden Text/Skript-Auszug in ein gültiges JSON-Array für meine Lern-App "PhysioSprint" um.
+
+REGELN:
+1. Gib NUR das reine JSON-Array aus (keinen Erklärungstext davor oder danach).
+2. Nutze für Muskeln "type": "muscle" (mit Ursprung, Ansatz, Funktion, Innervation UND einer Multiple-Choice-Frage).
+3. Nutze für allgemeine Theorie "type": "quiz".
+4. Schreibe zu jedem Eintrag eine kurze, kreative Eselsbrücke ("mnemonic") für ADHS-freundliches Lernen.
+5. "correctIndex" ist immer eine Zahl von 0 bis 3 (Index der richtigen Antwort in "options").
+
+JSON-FORMAT:
+[
+  {
+    "id": "custom-1",
+    "type": "muscle",
+    "topic": "Themenname (z.B. Rumpfmuskulatur)",
+    "name": "M. latissimus dorsi",
+    "origin": "Dornfortsätze BWK 7-12, Fascia thoracolumbalis, Beckenkamm",
+    "insertion": "Crista tuberculi minoris (Humerus)",
+    "function": "Innenrotation, Adduktion, Retroversion (Schürzenbindergriff)",
+    "innervation": "N. thoracodorsalis",
+    "mnemonic": "Schürzenbinder-Muskel: Hinten die Schürze zubinden!",
+    "question": "Welche Bewegung beschreibt der M. latissimus dorsi typischerweise?",
+    "options": ["Schürzenbindergriff (Adduktion, Retroversion, IRO)", "Abduktion über 90°", "Supination im Ellenbogen", "Hüftflexion"],
+    "correctIndex": 0
+  },
+  {
+    "id": "custom-2",
+    "type": "quiz",
+    "topic": "Themenname",
+    "question": "Kurze, klare Frage?",
+    "options": ["Richtige Antwort", "Falsch 1", "Falsch 2", "Falsch 3"],
+    "correctIndex": 0,
+    "mnemonic": "Kurze, einprägsame Eselsbrücke."
+  }
+]
+
+HIER IST MEIN LERNSTOFF:
+[Füge hier dein Skript oder deine Notizen ein]`;
+
+        /* =========================================================================
+           2. STATE MANAGEMENT & LOCALSTORAGE
+           ========================================================================= */
+        const STORAGE_KEY = "physiosprint_state_v1";
+
+        let state = {
+            userName: "",
+            darkMode: false,
+            xp: 0,
+            streak: 0,
+            lastActiveDate: null,
+            selectedTopic: "Alle",
+            quotes: [...DEFAULT_QUOTES],
+            items: [...DEFAULT_ITEMS],
+            masteredIds: [], // IDs von gemeisterten Fragen/Karten
+            panicIds: []     // IDs von falsch beantworteten oder unsicheren Items
+        };
+
+        // Laufzeit-State für aktive Sessions
+        let currentTab = "home";
+        let activeSprint = null;     // { questions: [], index: 0, correct: 0, answered: false, mode: 'sprint'|'panic' }
+        let activeMuscleDeck = null; // { cards: [], index: 0, flipped: false }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                    // Sicherstellen, dass Standard-Arrays existieren
+                    if (!Array.isArray(state.items) || state.items.length === 0) state.items = [...DEFAULT_ITEMS];
+                    if (!Array.isArray(state.quotes) || state.quotes.length === 0) state.quotes = [...DEFAULT_QUOTES];
+                    if (!Array.isArray(state.masteredIds)) state.masteredIds = [];
+                    if (!Array.isArray(state.panicIds)) state.panicIds = [];
+                }
+            } catch (e) {
+                console.error("Fehler beim Laden des Speicherstands:", e);
+            }
+            applyTheme();
+            updateHeaderAndNav();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error("Fehler beim Speichern:", e);
+            }
+            updateHeaderAndNav();
+        }
+
+        function recordDailyActivity() {
+            const today = new Date().toISOString().split('T')[0];
+            if (state.lastActiveDate !== today) {
+                const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                if (state.lastActiveDate === yesterday) {
+                    state.streak += 1;
+                } else {
+                    state.streak = 1;
+                }
+                state.lastActiveDate = today;
+            }
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.darkMode) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+            }
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            saveState();
+        }
+
+        /* =========================================================================
+           3. UI HELPER (Toast, Header, Navigation)
+           ========================================================================= */
+        let toastTimeout = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const inner = document.getElementById('toast-inner');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.textContent = msg;
+
+            if (isError) {
+                inner.className = "bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold text-center flex items-center justify-center gap-2";
+            } else {
+                inner.className = "bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold text-center flex items-center justify-center gap-2";
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function updateHeaderAndNav() {
+            // Begrüßung
+            const greetingEl = document.getElementById('header-greeting');
+            greetingEl.textContent = state.userName ? `Hey ${state.userName}, bereit?` : "Bereit für 5 Minuten?";
+
+            // Streak
+            document.getElementById('streak-count').textContent = state.streak;
+
+            // Panik-Badge
+            const panicBadge = document.getElementById('panic-badge');
+            const panicCount = state.panicIds.length;
+            if (panicCount > 0) {
+                panicBadge.textContent = panicCount;
+                panicBadge.classList.remove('hidden');
+            } else {
+                panicBadge.classList.add('hidden');
+            }
+
+            // Aktiver Nav-Tab
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTab = btn.dataset.tab === currentTab;
+                if (isTab) {
+                    btn.classList.add('text-brand-600', 'dark:text-brand-400', 'bg-brand-50', 'dark:bg-brand-950/50');
+                    btn.classList.remove('text-slate-400', 'dark:text-slate-500');
+                } else {
+                    btn.classList.remove('text-brand-600', 'dark:text-brand-400', 'bg-brand-50', 'dark:bg-brand-950/50');
+                    btn.classList.add('text-slate-400', 'dark:text-slate-500');
+                }
+            });
+        }
+
+        function getTopics() {
+            const set = new Set(state.items.map(i => i.topic));
+            return ["Alle", ...Array.from(set)];
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            activeSprint = null;
+            updateHeaderAndNav();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================================
+           4. RENDERING DER ANSICHTEN
+           ========================================================================= */
+        function render() {
+            const container = document.getElementById('main-content');
+            if (activeSprint) {
+                renderSprintView(container);
+                return;
+            }
+            if (currentTab === 'home') renderHomeView(container);
+            else if (currentTab === 'muscles') renderMusclesView(container);
+            else if (currentTab === 'panic') renderPanicView(container);
+            else if (currentTab === 'add') renderAddView(container);
+        }
+
+        // --- TAB 1: HOME / LERNEN ---
+        function renderHomeView(container) {
+            const topics = getTopics();
+            const totalItems = state.items.length;
+            const masteredCount = state.masteredIds.filter(id => state.items.some(i => i.id === id)).length;
+            const progressPct = totalItems > 0 ? Math.round((masteredCount / totalItems) * 100) : 0;
+
+            const topicCardsHtml = topics.map(topic => {
+                const isSelected = state.selectedTopic === topic;
+                const count = topic === "Alle" ? totalItems : state.items.filter(i => i.topic === topic).length;
+                return `
+                    <button onclick="selectTopic('${escapeHtml(topic)}')" class="text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
+                        isSelected
+                        ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500 ring-1 ring-brand-500'
+                        : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    }">
+                        <div>
+                            <p class="font-semibold text-sm ${isSelected ? 'text-brand-800 dark:text-brand-300' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(topic)}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${count} Karten & Fragen</p>
+                        </div>
+                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                            isSelected ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 dark:border-slate-600'
+                        }">
+                            ${isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="space-y-5 animate-pop">
+                    <!-- Hero Card: Null Reibung -->
+                    <div class="bg-gradient-to-br from-brand-600 to-teal-700 dark:from-brand-700 dark:to-teal-900 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full blur-xl"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold tracking-wide uppercase mb-2">ADHS-Fokus-Modus</span>
+                                <h2 class="text-xl font-extrabold leading-snug">Nur 5 Fragen.<br>Kein Druck.</h2>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-teal-100 font-medium">Gesamt-XP</p>
+                                <p class="text-lg font-extrabold">${state.xp} XP</p>
+                            </div>
+                        </div>
+
+                        <button onclick="startSprint('sprint')" class="w-full py-4 px-5 rounded-2xl bg-white text-brand-700 hover:bg-teal-50 active:scale-[0.98] font-extrabold text-base shadow-md transition flex items-center justify-center gap-2">
+                            <span>⚡ 5-Minuten-Sprint starten</span>
+                        </button>
+                        <p class="text-center text-[11px] text-teal-100/90 mt-2.5">Aktuelles Thema: <strong class="text-white">${escapeHtml(state.selectedTopic)}</strong></p>
+                    </div>
+
+                    <!-- Fortschrittsbalken -->
+                    <div class="bg-white dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dein Gesamtfortschritt</span>
+                            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">${masteredCount} / ${totalItems} gemeistert (${progressPct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Themenauswahl -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 px-1">Themenbereich wählen</h3>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${topicCardsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectTopic(topic) {
+            state.selectedTopic = topic;
+            saveState();
+            render();
+        }
+
+        // --- SPRINT / QUIZ LOGIK & ANSICHT ---
+        function startSprint(mode = 'sprint') {
+            let pool = [];
+            if (mode === 'panic') {
+                pool = state.items.filter(i => state.panicIds.includes(i.id));
+            } else {
+                pool = state.selectedTopic === "Alle"
+                    ? [...state.items]
+                    : state.items.filter(i => i.topic === state.selectedTopic);
+            }
+
+            if (pool.length === 0) {
+                showToast("Keine Fragen in diesem Bereich gefunden.", true);
+                return;
+            }
+
+            // Priorisiere: 1. Panik-Fragen, 2. Noch nicht gemeisterte, 3. Rest (gemischt)
+            const panic = shuffle(pool.filter(i => state.panicIds.includes(i.id)));
+            const unmastered = shuffle(pool.filter(i => !state.panicIds.includes(i.id) && !state.masteredIds.includes(i.id)));
+            const mastered = shuffle(pool.filter(i => !state.panicIds.includes(i.id) && state.masteredIds.includes(i.id)));
+
+            const ordered = [...panic, ...unmastered, ...mastered];
+            const selected = ordered.slice(0, Math.min(5, ordered.length)).map(item => {
+                // Optionen mischen, aber richtigen Index merken
+                const indexedOpts = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correctIndex }));
+                const shuffledOpts = shuffle(indexedOpts);
+                return {
+                    ...item,
+                    shuffledOptions: shuffledOpts,
+                    correctShuffledIdx: shuffledOpts.findIndex(o => o.isCorrect)
+                };
+            });
+
+            activeSprint = {
+                mode,
+                questions: selected,
+                index: 0,
+                correct: 0,
+                answered: false,
+                selectedIdx: null,
+                finished: false
+            };
+            render();
+        }
+
+        function renderSprintView(container) {
+            if (activeSprint.finished) {
+                renderSprintSummary(container);
+                return;
+            }
+
+            const q = activeSprint.questions[activeSprint.index];
+            const total = activeSprint.questions.length;
+            const pct = Math.round(((activeSprint.index) / total) * 100);
+
+            const optionsHtml = q.shuffledOptions.map((opt, idx) => {
+                let btnClass = "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 text-slate-800 dark:text-slate-100";
+                let icon = "";
+
+                if (activeSprint.answered) {
+                    if (idx === q.correctShuffledIdx) {
+                        btnClass = "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500";
+                        icon = "✅";
+                    } else if (idx === activeSprint.selectedIdx) {
+                        btnClass = "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-200 animate-shake";
+                        icon = "❌";
+                    } else {
+                        btnClass = "bg-slate-50 dark:bg-slate-800/40 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-60";
+                    }
+                }
+
+                return `
+                    <button onclick="answerSprint(${idx})" ${activeSprint.answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border-2 font-medium text-sm transition-all flex items-center justify-between gap-3 ${btnClass}">
+                        <span>${escapeHtml(opt.text)}</span>
+                        ${icon ? `<span class="text-base shrink-0">${icon}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="space-y-4 animate-pop">
+                    <!-- Sprint Top Bar -->
+                    <div class="flex items-center gap-3">
+                        <button onclick="exitSprint()" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Abbrechen">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                        <div class="flex-1 h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${activeSprint.index + 1}/${total}</span>
+                    </div>
+
+                    <!-- Thema & Frage -->
+                    <div class="bg-white dark:bg-slate-800/80 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 text-[11px] font-bold mb-3">
+                            ${escapeHtml(q.topic)} ${activeSprint.mode === 'panic' ? '• 🚨 Panik-Modus' : ''}
+                        </span>
+                        <h2 class="text-lg font-bold leading-snug text-slate-900 dark:text-white">${escapeHtml(q.question)}</h2>
+                    </div>
+
+                    <!-- Antwortoptionen -->
+                    <div class="space-y-2.5">
+                        ${optionsHtml}
+                    </div>
+
+                    <!-- Feedback & Eselsbrücke nach Antwort -->
+                    ${activeSprint.answered ? `
+                        <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 animate-pop">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">💡 Eselsbrücke</p>
+                            <p class="text-sm text-amber-950 dark:text-amber-100 leading-relaxed">${escapeHtml(q.mnemonic || "Wiederhole diesen Fakt kurz laut für dich!")}</p>
+                        </div>
+                        <button onclick="nextSprintQuestion()" class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-md transition active:scale-[0.98]">
+                            ${activeSprint.index + 1 < total ? 'Nächste Frage →' : 'Ergebnis ansehen 🎉'}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function answerSprint(idx) {
+            if (activeSprint.answered) return;
+            const q = activeSprint.questions[activeSprint.index];
+            activeSprint.answered = true;
+            activeSprint.selectedIdx = idx;
+
+            const isCorrect = idx === q.correctShuffledIdx;
+            if (isCorrect) {
+                activeSprint.correct += 1;
+                state.xp += 15;
+                if (!state.masteredIds.includes(q.id)) state.masteredIds.push(q.id);
+                // Aus Panik-Liste entfernen, falls richtig
+                state.panicIds = state.panicIds.filter(id => id !== q.id);
+            } else {
+                state.xp += 5; // Auch für Versuch gibt es kleines Dopamin
+                if (!state.panicIds.includes(q.id)) state.panicIds.push(q.id);
+            }
+
+            recordDailyActivity();
+            saveState();
+            render();
+        }
+
+        function nextSprintQuestion() {
+            if (activeSprint.index + 1 < activeSprint.questions.length) {
+                activeSprint.index += 1;
+                activeSprint.answered = false;
+                activeSprint.selectedIdx = null;
+            } else {
+                activeSprint.finished = true;
+            }
+            render();
+        }
+
+        function exitSprint() {
+            activeSprint = null;
+            render();
+        }
+
+        function renderSprintSummary(container) {
+            const total = activeSprint.questions.length;
+            const scorePct = Math.round((activeSprint.correct / total) * 100);
+            const earnedXp = activeSprint.correct * 15 + (total - activeSprint.correct) * 5;
+            const quote = state.quotes[Math.floor(Math.random() * state.quotes.length)];
+
+            container.innerHTML = `
+                <div class="text-center py-6 space-y-6 animate-pop">
+                    <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-400 to-emerald-500 text-white text-4xl flex items-center justify-center mx-auto shadow-lg">
+                        ${scorePct >= 80 ? '🏆' : scorePct >= 50 ? '⚡' : '💪'}
+                    </div>
+
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">Sprint geschafft!</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Jede kleine Runde zählt.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase text-slate-400 mb-1">Trefferquote</p>
+                            <p class="text-2xl font-extrabold text-brand-600 dark:text-brand-400">${activeSprint.correct} / ${total}</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase text-slate-400 mb-1">Gesammelt</p>
+                            <p class="text-2xl font-extrabold text-amber-500">+${earnedXp} XP</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800/60 rounded-2xl p-4">
+                        <p class="text-sm font-medium text-brand-900 dark:text-brand-200 leading-relaxed">„${escapeHtml(quote)}“</p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="startSprint('${activeSprint.mode}')" class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-md transition">
+                            Noch eine 5er-Runde ⚡
+                        </button>
+                        <button onclick="exitSprint()" class="w-full py-3.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+                            Zurück zur Übersicht
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TAB 2: MUSKEL-CHECK (KARTEIKARTEN) ---
+        function initMuscleDeck() {
+            const muscles = state.items.filter(i => i.type === 'muscle');
+            activeMuscleDeck = {
+                cards: shuffle(muscles),
+                index: 0,
+                flipped: false
+            };
+        }
+
+        function renderMusclesView(container) {
+            const muscles = state.items.filter(i => i.type === 'muscle');
+            if (muscles.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-500">Noch keine Muskelkarten vorhanden. Füge welche unter „Stoff +“ hinzu!</div>`;
+                return;
+            }
+
+            if (!activeMuscleDeck || activeMuscleDeck.cards.length === 0) {
+                initMuscleDeck();
+            }
+
+            const card = activeMuscleDeck.cards[activeMuscleDeck.index];
+            const isPanic = state.panicIds.includes(card.id);
+            const isMastered = state.masteredIds.includes(card.id);
+
+            container.innerHTML = `
+                <div class="space-y-4 animate-pop">
+                    <div class="flex items-center justify-between px-1">
+                        <div>
+                            <h2 class="font-bold text-lg text-slate-900 dark:text-white">Muskel-Check</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tippe auf die Karte zum Umdrehen</p>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            ${activeMuscleDeck.index + 1} / ${activeMuscleDeck.cards.length}
+                        </span>
+                    </div>
+
+                    <!-- 3D Flip Karte -->
+                    <div onclick="flipMuscleCard()" class="perspective-1000 cursor-pointer select-none">
+                        <div class="transform-style-3d relative w-full min-h-[340px] ${activeMuscleDeck.flipped ? 'rotate-y-180' : ''}">
+                            
+                            <!-- Vorderseite -->
+                            <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-800 rounded-3xl p-6 border-2 border-slate-200/80 dark:border-slate-700 shadow-md flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">${escapeHtml(card.topic)}</span>
+                                    ${isPanic ? '<span class="text-xs font-bold text-rose-500">🚨 Panik-Liste</span>' : isMastered ? '<span class="text-xs font-bold text-emerald-500">✅ Gemeistert</span>' : ''}
+                                </div>
+                                <div class="text-center my-auto py-6">
+                                    <p class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2">Muskel</p>
+                                    <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(card.name)}</h3>
+                                    <p class="text-xs text-slate-400 mt-4">Ursprung • Ansatz • Funktion • Innervation?</p>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-brand-600 dark:text-brand-400">
+                                    Tippen zum Aufdecken ↻
+                                </div>
+                            </div>
+
+                            <!-- Rückseite -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white dark:bg-slate-800 rounded-3xl p-5 border-2 border-brand-500/60 shadow-md flex flex-col justify-between overflow-y-auto">
+                                <div class="space-y-2.5 text-sm">
+                                    <h3 class="font-extrabold text-base text-brand-700 dark:text-brand-400 border-b border-slate-100 dark:border-slate-700 pb-2">${escapeHtml(card.name)}</h3>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Ursprung (U)</span>
+                                        <p class="text-slate-800 dark:text-slate-200 leading-snug">${escapeHtml(card.origin)}</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Ansatz (A)</span>
+                                        <p class="text-slate-800 dark:text-slate-200 leading-snug">${escapeHtml(card.insertion)}</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Funktion (F)</span>
+                                        <p class="text-slate-800 dark:text-slate-200 leading-snug">${escapeHtml(card.function)}</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Innervation (I)</span>
+                                        <p class="text-slate-800 dark:text-slate-200 font-semibold">${escapeHtml(card.innervation)}</p>
+                                    </div>
+                                    ${card.mnemonic ? `
+                                        <div class="bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50 mt-2">
+                                            <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400">💡 Eselsbrücke: </span>
+                                            <span class="text-xs text-amber-900 dark:text-amber-100">${escapeHtml(card.mnemonic)}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Bewertungsbuttons (erst nach Aufdecken aktiv hervorgehoben) -->
+                    <div class="grid grid-cols-3 gap-2.5 pt-1">
+                        <button onclick="rateMuscleCard('again')" class="py-3.5 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 font-bold text-xs active:scale-95 transition">
+                            ❌ Nochmal
+                        </button>
+                        <button onclick="rateMuscleCard('unsure')" class="py-3.5 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold text-xs active:scale-95 transition">
+                            🤔 Unsicher
+                        </button>
+                        <button onclick="rateMuscleCard('good')" class="py-3.5 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs active:scale-95 transition">
+                            ✅ Saß sofort
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipMuscleCard() {
+            activeMuscleDeck.flipped = !activeMuscleDeck.flipped;
+            render();
+        }
+
+        function rateMuscleCard(rating) {
+            const card = activeMuscleDeck.cards[activeMuscleDeck.index];
+            if (rating === 'good') {
+                state.xp += 10;
+                if (!state.masteredIds.includes(card.id)) state.masteredIds.push(card.id);
+                state.panicIds = state.panicIds.filter(id => id !== card.id);
+                showToast("Stark! +10 XP");
+            } else {
+                state.xp += 3;
+                if (!state.panicIds.includes(card.id)) state.panicIds.push(card.id);
+                showToast("Auf die Panik-Liste gesetzt");
+            }
+
+            recordDailyActivity();
+            saveState();
+
+            // Nächste Karte
+            activeMuscleDeck.flipped = false;
+            if (activeMuscleDeck.index + 1 < activeMuscleDeck.cards.length) {
+                activeMuscleDeck.index += 1;
+            } else {
+                initMuscleDeck();
+                showToast("Alle Muskelkarten durch! Neu gemischt 🔄");
+            }
+            render();
+        }
+
+        // --- TAB 3: PANIK-MODUS ---
+        function renderPanicView(container) {
+            const panicItems = state.items.filter(i => state.panicIds.includes(i.id));
+
+            if (panicItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 space-y-4 animate-pop">
+                        <div class="w-20 h-20 rounded-3xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 text-4xl flex items-center justify-center mx-auto">🎉</div>
+                        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Alles im Griff!</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                            Deine Panik-Liste ist aktuell leer. Fragen, die du falsch beantwortest oder bei den Muskeln als „Unsicher“ markierst, landen automatisch hier.
+                        </p>
+                        <button onclick="switchTab('home')" class="px-6 py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-sm">
+                            Zum 5-Minuten-Sprint
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const listHtml = panicItems.map(item => `
+                <div class="bg-white dark:bg-slate-800/80 p-3.5 rounded-2xl border border-rose-200/70 dark:border-rose-900/50 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-rose-500">${escapeHtml(item.topic)}</span>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-2">${escapeHtml(item.type === 'muscle' ? item.name : item.question)}</p>
+                    </div>
+                    <button onclick="removeFromPanic('${item.id}')" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0" title="Entfernen">✓</button>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="space-y-5 animate-pop">
+                    <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-3xl p-5 text-white shadow-lg">
+                        <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold uppercase mb-2">Klausur-Retter</span>
+                        <h2 class="text-xl font-extrabold mb-1">${panicItems.length} Wackel-Kandidaten</h2>
+                        <p class="text-xs text-rose-100 mb-4">Gezieltes Training nur für die Sachen, die noch nicht sitzen.</p>
+                        <button onclick="startSprint('panic')" class="w-full py-3.5 rounded-2xl bg-white text-rose-600 hover:bg-rose-50 font-extrabold text-sm shadow-sm transition">
+                            🚨 Panik-Sprint jetzt starten
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Aktuell auf deiner Liste</h3>
+                        ${listHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function removeFromPanic(id) {
+            state.panicIds = state.panicIds.filter(pid => pid !== id);
+            saveState();
+            render();
+            showToast("Von der Panik-Liste entfernt");
+        }
+
+        // --- TAB 4: STOFF + (KI-IMPORT & MANUELL) ---
+        function renderAddView(container) {
+            container.innerHTML = `
+                <div class="space-y-5 animate-pop">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Neuen Stoff hinzufügen</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Nutze KI, um ganze Schul-Skripte in Sekunden in Lernkarten umzuwandeln.</p>
+                    </div>
+
+                    <!-- Schritt 1: KI-Master-Prompt kopieren -->
+                    <div class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center justify-center">1</span>
+                            <h3 class="font-bold text-sm">KI-Master-Prompt kopieren</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Kopiere diesen Prompt, füge ihn in ChatGPT/Gemini ein und hänge unten dein Physio-Skript an. Die KI gibt dir fertiges JSON zurück.
+                        </p>
+                        <button onclick="copyMasterPrompt()" class="w-full py-3 rounded-xl bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 font-bold text-xs border border-brand-200 dark:border-brand-800 transition">
+                            📋 KI-Prompt in Zwischenablage kopieren
+                        </button>
+                    </div>
+
+                    <!-- Schritt 2: JSON-Import -->
+                    <div class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center justify-center">2</span>
+                            <h3 class="font-bold text-sm">JSON-Antwort hier einfügen</h3>
+                        </div>
+                        <textarea id="json-import-input" rows="5" placeholder='[{"type": "quiz", "topic": "...", ...}]' class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                        <div id="json-error" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-xl"></div>
+                        <button onclick="importJsonData()" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition">
+                            ✨ Lernstoff importieren
+                        </button>
+                    </div>
+
+                    <!-- Schritt 3: Einzelne Karte manuell erstellen -->
+                    <div class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h3 class="font-bold text-sm">Oder schnell 1 Frage manuell anlegen</h3>
+                        <input id="manual-topic" type="text" placeholder="Thema (z.B. Gelenklehre)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input id="manual-question" type="text" placeholder="Frage..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input id="manual-correct" type="text" placeholder="Richtige Antwort" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-800 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="manual-wrong1" type="text" placeholder="Falsche Antwort 1" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input id="manual-wrong2" type="text" placeholder="Falsche Antwort 2" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                        <input id="manual-mnemonic" type="text" placeholder="Eselsbrücke (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                        <button onclick="addManualQuestion()" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs transition">
+                            + Frage speichern
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyMasterPrompt() {
+            copyToClipboard(AI_MASTER_PROMPT);
+            showToast("KI-Master-Prompt kopiert! 📋");
+        }
+
+        function importJsonData() {
+            const input = document.getElementById('json-import-input');
+            const errEl = document.getElementById('json-error');
+            errEl.classList.add('hidden');
+
+            let raw = input.value.trim();
+            // Falls die KI Markdown-Codeblöcke (```json ... ```) mitgeliefert hat, entfernen
+            raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+
+            if (!raw) {
+                errEl.textContent = "Bitte füge zuerst JSON-Code in das Feld ein.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(raw);
+                const arr = Array.isArray(parsed) ? parsed : [parsed];
+                let addedCount = 0;
+
+                arr.forEach((item, idx) => {
+                    if (item && item.topic && item.question && Array.isArray(item.options) && item.options.length >= 2) {
+                        const newItem = {
+                            id: item.id || `imp-${Date.now()}-${idx}`,
+                            type: item.type === 'muscle' ? 'muscle' : 'quiz',
+                            topic: String(item.topic),
+                            name: item.name ? String(item.name) : undefined,
+                            origin: item.origin ? String(item.origin) : "-",
+                            insertion: item.insertion ? String(item.insertion) : "-",
+                            function: item.function ? String(item.function) : "-",
+                            innervation: item.innervation ? String(item.innervation) : "-",
+                            mnemonic: item.mnemonic ? String(item.mnemonic) : "",
+                            question: String(item.question),
+                            options: item.options.map(String),
+                            correctIndex: typeof item.correctIndex === 'number' ? item.correctIndex : 0
+                        };
+                        state.items.push(newItem);
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount === 0) {
+                    throw new Error("Keine gültigen Fragen im JSON gefunden. Prüfe, ob 'topic', 'question' und 'options' enthalten sind.");
+                }
+
+                saveState();
+                activeMuscleDeck = null; // Deck neu laden lassen
+                input.value = "";
+                showToast(`${addedCount} neue Karten importiert! 🎉`);
+            } catch (e) {
+                errEl.textContent = "Ungültiges JSON: " + e.message;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function addManualQuestion() {
+            const topic = document.getElementById('manual-topic').value.trim() || "Eigene Karten";
+            const question = document.getElementById('manual-question').value.trim();
+            const correct = document.getElementById('manual-correct').value.trim();
+            const wrong1 = document.getElementById('manual-wrong1').value.trim();
+            const wrong2 = document.getElementById('manual-wrong2').value.trim();
+            const mnemonic = document.getElementById('manual-mnemonic').value.trim();
+
+            if (!question || !correct || !wrong1) {
+                showToast("Bitte mindestens Frage, richtige & 1 falsche Antwort ausfüllen.", true);
+                return;
+            }
+
+            const options = [correct, wrong1];
+            if (wrong2) options.push(wrong2);
+
+            state.items.push({
+                id: `man-${Date.now()}`,
+                type: "quiz",
+                topic,
+                question,
+                options,
+                correctIndex: 0,
+                mnemonic
+            });
+
+            saveState();
+            showToast("Frage gespeichert! ✅");
+            render();
+        }
+
+        /* =========================================================================
+           5. EINSTELLUNGEN, EXPORT & RESET
+           ========================================================================= */
+        function openSettings() {
+            document.getElementById('setting-name').value = state.userName || "";
+            document.getElementById('setting-quotes').value = state.quotes.join('\n');
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            state.userName = document.getElementById('setting-name').value.trim();
+            const rawQuotes = document.getElementById('setting-quotes').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+            state.quotes = rawQuotes.length > 0 ? rawQuotes : [...DEFAULT_QUOTES];
+            saveState();
+            closeSettings();
+            showToast("Einstellungen gespeichert!");
+        }
+
+        function exportAllData() {
+            const jsonStr = JSON.stringify(state.items, null, 2);
+            copyToClipboard(jsonStr);
+            showToast("Gesamter Lernstoff als JSON kopiert! 📋");
+        }
+
+        function openResetConfirm() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirm() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            state.xp = 0;
+            state.streak = 0;
+            state.lastActiveDate = null;
+            state.masteredIds = [];
+            state.panicIds = [];
+            saveState();
+            closeResetConfirm();
+            closeSettings();
+            render();
+            showToast("Fortschritt zurückgesetzt.");
+        }
+
+        /* =========================================================================
+           6. HILFSFUNKTIONEN
+           ========================================================================= */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                if (navigator.clipboard) navigator.clipboard.writeText(text);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // App initialisieren
+        window.onload = function() {
+            loadState();
+            render();
+        };
+    </script>
+</body>
+</html>
